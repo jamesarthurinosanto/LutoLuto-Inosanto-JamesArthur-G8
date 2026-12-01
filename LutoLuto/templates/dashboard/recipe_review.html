@@ -1,0 +1,59 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}{{ recipe.title }}{% endblock %}
+{% block dash_content %}
+<a class="back" href="{% url 'dashboard:recipe_list' %}">&larr; All recipes</a>
+
+<div class="page-head">
+  <div>
+    <h1>{{ recipe.title }}</h1>
+    <p class="byline" style="margin:.5rem 0 0">
+      {% include "partials/status_badge.html" %}
+      by <strong>{{ recipe.author_label }}</strong>{% if recipe.author %} ({{ recipe.author.email }}){% endif %} &middot; {{ recipe.get_category_display }} &middot; submitted {{ recipe.created_at|date:"M j, Y" }}
+    </p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-ghost" href="{% url 'dashboard:recipe_edit' recipe.pk %}">Edit</a>
+    <a class="btn btn-ghost-danger" href="{% url 'dashboard:recipe_delete' recipe.pk %}">Delete</a>
+  </div>
+</div>
+
+<div class="review-panel">
+  {% if recipe.reviewed_at %}
+    <p class="muted">Last reviewed {{ recipe.reviewed_at|date:"M j, Y, g:i A" }}.{% if recipe.status == 'rejected' and recipe.admin_note %} Note sent to author: {{ recipe.admin_note }}{% endif %}</p>
+  {% endif %}
+
+  {% if recipe.status != 'approved' %}
+  <form method="post" action="{% url 'dashboard:recipe_approve' recipe.pk %}">
+    {% csrf_token %}
+    <button class="btn" type="submit">Approve and publish</button>
+  </form>
+  {% endif %}
+
+  {% if recipe.status != 'rejected' %}
+  <form method="post" action="{% url 'dashboard:recipe_reject' recipe.pk %}">
+    {% csrf_token %}
+    <div class="field">
+      <label for="admin_note">Reason for rejecting (shown to the author)</label>
+      <textarea class="input" id="admin_note" name="admin_note" rows="2"></textarea>
+    </div>
+    <button class="btn btn-danger" type="submit">Reject</button>
+  </form>
+  {% endif %}
+
+  {% if recipe.status == 'approved' %}
+  <p class="muted" style="margin:0"><a href="{{ recipe.get_absolute_url }}">View the public page</a></p>
+  {% endif %}
+</div>
+
+<p class="lead">{{ recipe.summary }}</p>
+<ul class="facts">
+  <li><span class="num">{{ recipe.prep_minutes }} min</span><span class="lbl">Prep</span></li>
+  <li><span class="num">{{ recipe.cook_minutes }} min</span><span class="lbl">Cook</span></li>
+  <li><span class="num">{{ recipe.servings }}</span><span class="lbl">Servings</span></li>
+</ul>
+{% if recipe.image_url %}
+<p><a href="{{ recipe.image_url }}" target="_blank" rel="noopener noreferrer">Photo link</a></p>
+{% endif %}
+
+{% include "main/_recipe_body.html" %}
+{% endblock %}

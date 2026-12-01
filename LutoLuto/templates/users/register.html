@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Join · LutoLuto{% endblock %}
+{% block content %}
+<div class="narrow page">
+  <h1>Join LutoLuto</h1>
+  <p class="lead">Save recipes and share your own.</p>
+  <form class="form-card" method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="muted" style="margin-top:1rem">Already have an account? <a href="{% url 'users:login' %}">Log in</a>.</p>
+</div>
+{% endblock %}

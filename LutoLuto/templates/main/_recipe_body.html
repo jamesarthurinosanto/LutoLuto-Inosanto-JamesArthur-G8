@@ -1,0 +1,16 @@
+<div class="recipe-body">
+  <aside class="ingredients" aria-labelledby="ing-title">
+    <h2 id="ing-title">Ingredients</h2>
+    <ul>
+      {% for item in recipe.ingredient_list %}
+      <li><label><input class="check" type="checkbox"><span>{{ item }}</span></label></li>
+      {% endfor %}
+    </ul>
+  </aside>
+  <section aria-labelledby="steps-title">
+    <h2 id="steps-title">Method</h2>
+    <ol class="steps">
+      {% for step in recipe.step_list %}<li><span>{{ step }}</span></li>{% endfor %}
+    </ol>
+  </section>
+</div>

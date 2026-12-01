@@ -1,0 +1,80 @@
+LUTOLUTO DATABASE MODEL
+=======================
+Database: Supabase PostgreSQL (tables created by Django migrations)
+PK = primary key, FK = foreign key, UQ = unique
+
+
+TABLE: users_user                      (app: users, model: User)
+---------------------------------------------------------------
+id             PK
+email          UQ, used for login (stored lowercase)
+password       salted hash (min. 5 characters)
+first_name
+last_name
+is_active      false = blocked from logging in
+date_joined
+last_login
+
+
+TABLE: main_recipe                     (app: main, model: Recipe)
+---------------------------------------------------------------
+id             PK
+title
+author_name    name shown as the recipe's author (typed in the share form)
+summary
+category       breakfast | main | soup | rice-noodles | seafood |
+               vegetable | snack | dessert | drink
+image_url      optional link to a photo
+prep_minutes
+cook_minutes
+servings
+ingredients    text, one per line
+instructions   text, one step per line
+status         "pending" | "approved" | "rejected"   (only "approved" is public)
+admin_note     reason shown to the author (e.g. rejection reason)
+reviewed_at    when the recipe was approved/rejected
+created_at
+updated_at
+author         FK -> users_user.id   (ON DELETE CASCADE, OPTIONAL: NULL when
+                                      shared without logging in)
+
+
+TABLE: main_favorite                   (app: main, model: Favorite)
+---------------------------------------------------------------
+id             PK
+user           FK -> users_user.id   (ON DELETE CASCADE)
+recipe         FK -> main_recipe.id  (ON DELETE CASCADE)
+created_at
+UQ (user, recipe)   a user can save a recipe only once
+
+
+RELATIONSHIPS
+-------------
+FOREIGN KEYS (one-to-many)
+  User 1 ---- * Recipe     via Recipe.author       "a user writes many recipes"
+                           Optional: recipes shared without logging in have no author link.
+                           Deleting a user deletes their linked recipes.
+  User 1 ---- * Favorite   via Favorite.user
+  Recipe 1 --- * Favorite  via Favorite.recipe
+
+MANY-TO-MANY
+  User * ---- * Recipe     "users save many recipes; a recipe is saved by many users"
+                           Implemented through the junction table main_favorite
+                           (two foreign keys + unique pair). No Django
+                           ManyToManyField is declared; Favorite is the explicit link.
+
+DIAGRAM
+                       author (optional)
+        users_user 1 ------------------------- * main_recipe
+            | 1                                      | 1
+            |                                        |
+            * user                          recipe  *
+            +------------ main_favorite -------------+
+                       (many-to-many link)
+
+
+DJANGO INTERNAL TABLES (not part of the app model)
+--------------------------------------------------
+django_migrations, django_session (logins), django_content_type,
+auth_group, auth_permission, auth_group_permissions (created by Django's
+auth app, unused here).

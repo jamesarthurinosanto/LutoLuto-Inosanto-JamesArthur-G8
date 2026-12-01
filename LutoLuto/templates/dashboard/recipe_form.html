@@ -1,0 +1,14 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}{{ heading }}{% endblock %}
+{% block dash_content %}
+<a class="back" href="{% if recipe %}{% url 'dashboard:recipe_review' recipe.pk %}{% else %}{% url 'dashboard:recipe_list' %}{% endif %}">&larr; Back</a>
+<div class="page-head"><h1>{{ heading }}</h1></div>
+<form class="form-card" method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <div class="btn-row">
+    <button class="btn" type="submit">Save recipe</button>
+    <a class="btn btn-ghost" href="{% url 'dashboard:recipe_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

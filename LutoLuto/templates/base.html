@@ -1,0 +1,55 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LutoLuto{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  {% with view=request.resolver_match.view_name %}
+  <header class="site-nav">
+    <div class="container">
+      <a class="brand" href="{% url 'main:home' %}">Luto<span>Luto</span></a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="{% url 'main:home' %}" {% if view == 'main:home' %}aria-current="page"{% endif %}>Recipes</a>
+        <a href="{% url 'main:submit' %}" {% if view == 'main:submit' %}aria-current="page"{% endif %}>Share a recipe</a>
+        <a href="{% url 'dashboard:index' %}" {% if 'dashboard' in view %}aria-current="page"{% endif %}>Dashboard</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'users:saved' %}" {% if view == 'users:saved' %}aria-current="page"{% endif %}>Saved</a>
+          <a href="{% url 'users:my_recipes' %}" {% if view == 'users:my_recipes' %}aria-current="page"{% endif %}>My recipes</a>
+          <a href="{% url 'users:account' %}" class="nav-user" {% if view == 'users:account' %}aria-current="page"{% endif %}>{{ user.first_name|default:user.email }}</a>
+          <form class="nav-form" method="post" action="{% url 'users:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'users:login' %}">Log in</a>
+          <a class="btn btn-accent btn-sm" href="{% url 'users:register' %}">Join</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% endwith %}
+
+  <main>
+    {% if messages %}
+    <div class="container">
+      <ul class="messages" role="status">
+        {% for message in messages %}
+        <li class="msg msg-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">LutoLuto &mdash; recipes shared by home cooks. Every submission is reviewed before it goes live.</div>
+  </footer>
+</body>
+</html>

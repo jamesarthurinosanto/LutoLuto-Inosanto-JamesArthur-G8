@@ -1,0 +1,17 @@
+<article class="card">
+  <div class="card-media">
+    {% if recipe.image_url %}
+      <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}" loading="lazy" referrerpolicy="no-referrer">
+    {% else %}
+      <div class="placeholder" aria-hidden="true">{{ recipe.title|slice:":1"|upper }}</div>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <h3><a href="{{ recipe.get_absolute_url }}">{{ recipe.title }}</a></h3>
+    <p>{{ recipe.summary|truncatechars:110 }}</p>
+    <div class="card-meta">
+      <span>by {{ recipe.author_label }}</span>
+      {% if recipe.total_minutes %}<span>{{ recipe.total_minutes }} min</span>{% endif %}
+    </div>
+  </div>
+</article>

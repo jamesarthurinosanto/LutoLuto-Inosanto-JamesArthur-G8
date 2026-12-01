@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Saved recipes · LutoLuto{% endblock %}
+{% block content %}
+<div class="container page">
+  <div class="page-head"><h1>Saved recipes</h1></div>
+  {% if recipes %}
+    <div class="grid">
+      {% for recipe in recipes %}{% include "main/_recipe_card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <h2>Nothing saved yet.</h2>
+      <p class="muted">Open a recipe and choose “Save this recipe”.</p>
+      <a class="btn" href="{% url 'main:home' %}">Browse recipes</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% block dash_title %}Dashboard{% endblock %} · LutoLuto admin{% endblock %}
+{% block content %}
+{% with view=request.resolver_match.view_name %}
+<div class="container page">
+  <div class="dash">
+    <nav class="sidebar" aria-label="Dashboard">
+      <a href="{% url 'dashboard:index' %}" {% if view == 'dashboard:index' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'dashboard:recipe_list' %}" {% if 'recipe' in view %}aria-current="page"{% endif %}>Recipes</a>
+      <a href="{% url 'dashboard:user_list' %}" {% if 'user' in view %}aria-current="page"{% endif %}>Users</a>
+      <hr>
+      <a href="{% url 'main:home' %}">View site</a>
+    </nav>
+    <section>
+      {% block dash_content %}{% endblock %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
