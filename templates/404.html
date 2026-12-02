@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found · LutoLuto{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1>Nothing cooking here.</h1>
+  <p class="lead">We couldn't find that page or recipe.</p>
+  <a class="btn" href="{% url 'main:home' %}">Browse recipes</a>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Delete recipe{% endblock %}
+{% block dash_content %}
+<div class="page-head"><h1>Delete this recipe?</h1></div>
+<div class="form-card">
+  <p><strong>{{ recipe.title }}</strong> by {{ recipe.author.display_name }} will be permanently deleted, including any saves by other users.</p>
+  <form method="post" class="btn-row">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete it</button>
+    <a class="btn btn-ghost" href="{% url 'dashboard:recipe_review' recipe.pk %}">Keep it</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}{{ heading }}{% endblock %}
+{% block dash_content %}
+<a class="back" href="{% url 'dashboard:user_list' %}">&larr; All users</a>
+<div class="page-head"><h1>{{ heading }}</h1></div>
+<form class="form-card" method="post" novalidate style="max-width:600px">
+  {% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <div class="btn-row">
+    <button class="btn" type="submit">Save user</button>
+    <a class="btn btn-ghost" href="{% url 'dashboard:user_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

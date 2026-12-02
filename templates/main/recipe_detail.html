@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.title }} · LutoLuto{% endblock %}
+{% block content %}
+<article class="container page">
+  {% if not recipe.is_approved %}
+  <div class="notice notice-{{ recipe.status }}" role="note">
+    {% if recipe.status == 'pending' %}
+      <strong>Pending review.</strong> Only you and the admins can see this recipe until it is approved.
+    {% else %}
+      <strong>Rejected.</strong> This recipe is not public.{% if recipe.admin_note %} Admin note: {{ recipe.admin_note }}{% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <a class="back" href="{% url 'main:home' %}">&larr; All recipes</a>
+
+  <header class="recipe-head">
+    <div>
+      <p><a class="pill" href="{% url 'main:home' %}?category={{ recipe.category }}">{{ recipe.get_category_display }}</a></p>
+      <h1>{{ recipe.title }}</h1>
+      <p class="lead">{{ recipe.summary }}</p>
+      <p class="byline">Recipe by <strong>{{ recipe.author.display_name }}</strong> &middot; shared {{ recipe.created_at|date:"F j, Y" }}</p>
+
+      <ul class="facts">
+        {% if recipe.prep_minutes %}<li><span class="num">{{ recipe.prep_minutes }} min</span><span class="lbl">Prep</span></li>{% endif %}
+        {% if recipe.cook_minutes %}<li><span class="num">{{ recipe.cook_minutes }} min</span><span class="lbl">Cook</span></li>{% endif %}
+        <li><span class="num">{{ recipe.servings }}</span><span class="lbl">Servings</span></li>
+      </ul>
+
+      {% if recipe.is_approved %}
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'main:toggle_favorite' recipe.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ recipe.get_absolute_url }}">
+          {% if is_saved %}
+            <button class="btn btn-ghost" type="submit">Remove from saved</button>
+          {% else %}
+            <button class="btn btn-accent" type="submit">Save this recipe</button>
+          {% endif %}
+        </form>
+        {% else %}
+          <a class="btn btn-ghost" href="{% url 'users:login' %}?next={{ recipe.get_absolute_url }}">Log in to save</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="photo">
+      {% if recipe.image_url %}
+        <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}" referrerpolicy="no-referrer">
+      {% else %}
+        <div class="placeholder" aria-hidden="true">{{ recipe.title|slice:":1"|upper }}</div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% include "main/_recipe_body.html" %}
+</article>
+{% endblock %}

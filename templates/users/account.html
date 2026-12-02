@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My account · LutoLuto{% endblock %}
+{% block content %}
+<div class="narrow page">
+  <h1>My account</h1>
+  <p class="muted">Signed in as {{ user.email }}</p>
+
+  <h2>Profile</h2>
+  <form class="form-card" method="post" novalidate style="margin-bottom:2rem">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" with form=profile_form %}
+    <button class="btn" type="submit" name="save_profile" value="1">Save profile</button>
+  </form>
+
+  <h2>Change password</h2>
+  <form class="form-card" method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" with form=password_form %}
+    <button class="btn" type="submit" name="change_password" value="1">Change password</button>
+  </form>
+</div>
+{% endblock %}

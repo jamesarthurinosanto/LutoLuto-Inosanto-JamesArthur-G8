@@ -1,0 +1,44 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Overview{% endblock %}
+{% block dash_content %}
+<div class="page-head"><h1>Overview</h1></div>
+
+<div class="stats">
+  <a class="stat{% if counts.pending %} attention{% endif %}" href="{% url 'dashboard:recipe_list' %}?status=pending">
+    <div class="num">{{ counts.pending }}</div><div>Waiting for review</div>
+  </a>
+  <a class="stat" href="{% url 'dashboard:recipe_list' %}?status=approved">
+    <div class="num">{{ counts.approved }}</div><div>Live recipes</div>
+  </a>
+  <a class="stat" href="{% url 'dashboard:recipe_list' %}?status=rejected">
+    <div class="num">{{ counts.rejected }}</div><div>Rejected</div>
+  </a>
+  <a class="stat" href="{% url 'dashboard:user_list' %}">
+    <div class="num">{{ user_count }}</div><div>Users</div>
+  </a>
+</div>
+
+<h2>Review queue</h2>
+{% if queue %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Recipe</th><th>Author</th><th>Submitted</th><th></th></tr></thead>
+    <tbody>
+      {% for recipe in queue %}
+      <tr>
+        <td><strong>{{ recipe.title }}</strong><span class="sub">{{ recipe.get_category_display }}</span></td>
+        <td>{{ recipe.author.display_name }}</td>
+        <td>{{ recipe.created_at|date:"M j, Y" }}</td>
+        <td><a class="btn btn-sm" href="{% url 'dashboard:recipe_review' recipe.pk %}">Review</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if counts.pending > queue|length %}
+<p class="muted" style="margin-top:.75rem"><a href="{% url 'dashboard:recipe_list' %}?status=pending">See all {{ counts.pending }} pending recipes</a></p>
+{% endif %}
+{% else %}
+<div class="empty"><p class="muted" style="margin:0">Nothing waiting. New submissions will show up here.</p></div>
+{% endif %}
+{% endblock %}

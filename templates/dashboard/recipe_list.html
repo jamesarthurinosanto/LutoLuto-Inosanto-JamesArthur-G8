@@ -1,0 +1,49 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Recipes{% endblock %}
+{% block dash_content %}
+<div class="page-head">
+  <h1>Recipes</h1>
+  <a class="btn" href="{% url 'dashboard:recipe_create' %}">New recipe</a>
+</div>
+
+<nav class="tabs" aria-label="Filter by status">
+  {% for value, label, count in tabs %}
+  <a class="tab" href="?{% if value %}status={{ value }}{% endif %}{% if q %}{% if value %}&amp;{% endif %}q={{ q|urlencode }}{% endif %}" {% if status == value %}aria-current="true"{% endif %}>{{ label }}<small>{{ count }}</small></a>
+  {% endfor %}
+</nav>
+
+<form class="filters" method="get" role="search">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <label class="visually-hidden" for="q">Search recipes</label>
+  <input class="input" id="q" type="search" name="q" value="{{ q }}" placeholder="Search by title or author">
+  <button class="btn btn-ghost" type="submit">Search</button>
+</form>
+
+{% if page_obj.object_list %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Recipe</th><th>Author</th><th>Status</th><th>Submitted</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+      {% for recipe in page_obj %}
+      <tr>
+        <td><a href="{% url 'dashboard:recipe_review' recipe.pk %}"><strong>{{ recipe.title }}</strong></a><span class="sub">{{ recipe.get_category_display }}</span></td>
+        <td>{{ recipe.author.display_name }}<span class="sub">{{ recipe.author.email }}</span></td>
+        <td>{% include "partials/status_badge.html" %}</td>
+        <td>{{ recipe.created_at|date:"M j, Y" }}</td>
+        <td>
+          <div class="row-actions">
+            <a class="btn btn-sm" href="{% url 'dashboard:recipe_review' recipe.pk %}">{% if recipe.status == 'pending' %}Review{% else %}Open{% endif %}</a>
+            <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:recipe_edit' recipe.pk %}">Edit</a>
+            <a class="btn btn-ghost-danger btn-sm" href="{% url 'dashboard:recipe_delete' recipe.pk %}">Delete</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/pagination.html" %}
+{% else %}
+<div class="empty"><p class="muted" style="margin:0">No recipes found.</p></div>
+{% endif %}
+{% endblock %}

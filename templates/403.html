@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not allowed · LutoLuto{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1>Kitchen staff only.</h1>
+  <p class="lead">You don't have permission to open this page.</p>
+  <a class="btn" href="{% url 'main:home' %}">Back to recipes</a>
+</div>
+{% endblock %}

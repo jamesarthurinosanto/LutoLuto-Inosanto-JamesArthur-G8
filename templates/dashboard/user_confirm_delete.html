@@ -1,0 +1,14 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block dash_title %}Delete user{% endblock %}
+{% block dash_content %}
+<div class="page-head"><h1>Delete this user?</h1></div>
+<div class="form-card">
+  <p><strong>{{ target.display_name }}</strong> ({{ target.email }}) will be permanently deleted{% if target.recipe_count %}, along with their <strong>{{ target.recipe_count }}</strong> recipe{{ target.recipe_count|pluralize }}{% endif %}.</p>
+  <p class="muted">To keep their recipes but stop them from logging in, edit the user and untick “Account is active” instead.</p>
+  <form method="post" class="btn-row">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete</button>
+    <a class="btn btn-ghost" href="{% url 'dashboard:user_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

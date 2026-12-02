@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}LutoLuto · Home-cooked recipes{% endblock %}
+{% block content %}
+<section class="container hero">
+  <h1>What are we cooking tonight?</h1>
+  <p class="lead">Recipes from home cooks, checked by our team before they land here. Pick one, cook it, then share your own.</p>
+  <form class="search" method="get" action="{% url 'main:home' %}" role="search">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    <label class="visually-hidden" for="q">Search recipes</label>
+    <input class="input" id="q" type="search" name="q" value="{{ q }}" placeholder="Search by dish or ingredient">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</section>
+
+<section class="container" style="padding-bottom:4rem">
+  <nav class="pills" aria-label="Categories">
+    <a class="pill" href="?{% if q %}q={{ q|urlencode }}{% endif %}" {% if not category %}aria-current="true"{% endif %}>All</a>
+    {% for value, label in categories %}
+      <a class="pill" href="?category={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if category == value %}aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if page_obj.object_list %}
+    <div class="grid">
+      {% for recipe in page_obj %}
+        {% include "main/_recipe_card.html" %}
+      {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <div class="empty">
+      {% if q or category %}
+        <h2>No recipes match that.</h2>
+        <p class="muted">Try a different word or clear the filters.</p>
+        <a class="btn btn-ghost" href="{% url 'main:home' %}">Clear filters</a>
+      {% else %}
+        <h2>No recipes yet.</h2>
+        <p class="muted">Be the first to share one. It will show up here once an admin approves it.</p>
+        <a class="btn" href="{% url 'main:submit' %}">Share a recipe</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
