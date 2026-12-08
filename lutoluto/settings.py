@@ -39,7 +39,7 @@ if not SECRET_KEY:
 DEBUG = os.environ.get("DEBUG", "").strip().lower() in ("1", "true", "yes", "on")
 
 # Add your domain here when you deploy, e.g. ["lutoluto.example.com"].
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+ALLOWED_HOSTS = ['lutoluto.onrender.com',"localhost", "127.0.0.1", "[::1]"]
 # When deploying behind HTTPS, also add e.g. ["https://lutoluto.example.com"].
 CSRF_TRUSTED_ORIGINS = []
 
