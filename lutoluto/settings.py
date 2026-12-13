@@ -1,9 +1,3 @@
-"""
-Django settings for LutoLuto.
-
-All secrets/config come from the .env file in the project root (see .env.example).
-No third-party packages are used to read it.
-"""
 import os
 from pathlib import Path
 
@@ -29,7 +23,6 @@ def load_env(path):
 
 load_env(BASE_DIR / ".env")
 
-# --- Core ------------------------------------------------------------------
 SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
 if not SECRET_KEY:
     raise ImproperlyConfigured(
@@ -38,12 +31,13 @@ if not SECRET_KEY:
 
 DEBUG = os.environ.get("DEBUG", "").strip().lower() in ("1", "true", "yes", "on")
 
-# Add your domain here when you deploy, e.g. ["lutoluto.example.com"].
 ALLOWED_HOSTS = ['lutoluto.onrender.com',"localhost", "127.0.0.1", "[::1]"]
-# When deploying behind HTTPS, also add e.g. ["https://lutoluto.example.com"].
-CSRF_TRUSTED_ORIGINS = []
+CSRF_TRUSTED_ORIGINS = [
+    'https://lutoluto.onrender.com',
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# --- Apps ------------------------------------------------------------------
+#Apps
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -85,7 +79,7 @@ TEMPLATES = [
     },
 ]
 
-# --- Database (Supabase PostgreSQL) -----------------------------------------
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -101,7 +95,7 @@ DATABASES = {
     }
 }
 
-# --- Auth ------------------------------------------------------------------
+
 AUTH_USER_MODEL = "users.User"
 AUTHENTICATION_BACKENDS = ["users.backends.EmailBackend"]  # log in with email
 LOGIN_URL = "users:login"
@@ -117,13 +111,12 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# --- i18n ------------------------------------------------------------------
+
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Manila"
 USE_I18N = True
 USE_TZ = True
 
-# --- Static files ----------------------------------------------------------
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
